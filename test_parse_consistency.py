@@ -12,6 +12,8 @@ These tests validate that:
 import re
 from collections import Counter
 
+from parse_childcare_roster import NEBRASKA_COUNTIES
+
 
 # Expected patterns for validation
 LICENSE_PATTERN = re.compile(r'^(FII?\d+|CCC\d+|PRE\d+|SAOC\d+)$')
@@ -141,6 +143,7 @@ def test_data_quality(providers):
     invalid_phones = []
     invalid_dates = []
     invalid_zips = []
+    unknown_counties = Counter()
     missing_names = 0
     missing_license_numbers = 0
 
@@ -202,6 +205,14 @@ def test_data_quality(providers):
 
     if invalid_zips:
         result.add_error(f"{len(invalid_zips)} invalid ZIP codes")
+
+    # Every provider should sit under a real Nebraska county. A county
+    # outside the list means a ZIP section header was misread.
+    for p in providers:
+        if p.get('County', '').upper() not in NEBRASKA_COUNTIES:
+            unknown_counties[p.get('County', '')] += 1
+    if unknown_counties:
+        result.add_error(f"Unknown counties: {dict(unknown_counties)}")
 
     # Add stats
     result.stats['license_type_distribution'] = dict(license_types)

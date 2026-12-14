@@ -388,12 +388,114 @@ def is_provider_start_line(line):
     return has_license and has_capacity
 
 
+NEBRASKA_COUNTIES = {
+    'ADAMS',
+    'ANTELOPE',
+    'ARTHUR',
+    'BANNER',
+    'BLAINE',
+    'BOONE',
+    'BOX BUTTE',
+    'BOYD',
+    'BROWN',
+    'BUFFALO',
+    'BURT',
+    'BUTLER',
+    'CASS',
+    'CEDAR',
+    'CHASE',
+    'CHERRY',
+    'CHEYENNE',
+    'CLAY',
+    'COLFAX',
+    'CUMING',
+    'CUSTER',
+    'DAKOTA',
+    'DAWES',
+    'DAWSON',
+    'DEUEL',
+    'DIXON',
+    'DODGE',
+    'DOUGLAS',
+    'DUNDY',
+    'FILLMORE',
+    'FRANKLIN',
+    'FRONTIER',
+    'FURNAS',
+    'GAGE',
+    'GARDEN',
+    'GARFIELD',
+    'GOSPER',
+    'GRANT',
+    'GREELEY',
+    'HALL',
+    'HAMILTON',
+    'HARLAN',
+    'HAYES',
+    'HITCHCOCK',
+    'HOLT',
+    'HOOKER',
+    'HOWARD',
+    'JEFFERSON',
+    'JOHNSON',
+    'KEARNEY',
+    'KEITH',
+    'KEYA PAHA',
+    'KIMBALL',
+    'KNOX',
+    'LANCASTER',
+    'LINCOLN',
+    'LOGAN',
+    'LOUP',
+    'MADISON',
+    'MCPHERSON',
+    'MERRICK',
+    'MORRILL',
+    'NANCE',
+    'NEMAHA',
+    'NUCKOLLS',
+    'OTOE',
+    'PAWNEE',
+    'PERKINS',
+    'PHELPS',
+    'PIERCE',
+    'PLATTE',
+    'POLK',
+    'RED WILLOW',
+    'RICHARDSON',
+    'ROCK',
+    'SALINE',
+    'SARPY',
+    'SAUNDERS',
+    'SCOTTS BLUFF',
+    'SEWARD',
+    'SHERIDAN',
+    'SHERMAN',
+    'SIOUX',
+    'STANTON',
+    'THAYER',
+    'THOMAS',
+    'THURSTON',
+    'VALLEY',
+    'WASHINGTON',
+    'WAYNE',
+    'WEBSTER',
+    'WHEELER',
+    'YORK',
+}
+
+
 def is_zip_header(line):
     """
-    Check if line is a ZIP code header like '68002 Washington'.
+    Check if line is a ZIP code header like '68002 Washington' or
+    '69361 Scotts Bluff'. County names can have more than one word.
     """
-    match = re.match(r'^(\d{5})\s+([A-Za-z]+)\s*$', line)
-    return match
+    match = re.match(r'^(\d{5})\s+([A-Za-z]+(?: [A-Za-z]+)*)\s*$', line)
+    # Only accept a real Nebraska county, so a street address such as
+    # '10050 Regency Circle' is never read as a new ZIP section.
+    if match and match.group(2).upper() in NEBRASKA_COUNTIES:
+        return match
+    return None
 
 
 def extract_providers_from_pdf(pdf_path, download_date=''):

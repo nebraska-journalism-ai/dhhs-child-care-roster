@@ -105,6 +105,10 @@ The parsing process includes automated consistency tests that validate:
 
 If tests fail, the CSV is not written, ensuring only validated data is saved.
 
+## Corrections
+
+- **December 2026: two-word counties.** The parser read only one-word county names from the roster's ZIP section headers, so providers under Box Butte, Red Willow and Scotts Bluff (and Keya Paha, if it lists any) were filed under the ZIP and county of the section before them. It now accepts any of Nebraska's 93 counties, including two-word names, and the files in `data/` were re-parsed from the saved PDFs. Only the `Zip_Code` and `County` columns changed, on about 80 rows per month. In November 2026, Scotts Bluff County moved from 0 to 45 providers.
+
 ## Source
 
 Data is sourced from the Nebraska Department of Health and Human Services:
